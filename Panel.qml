@@ -138,7 +138,7 @@ Panel {
           required property int index
           spacing: Style.space(3)
           BT { visible: cellRow.index > 0; text: "·"; color: Qt.darker(button.foreground, 1.8) }
-          BT { text: cellRow.modelData.name === "/" ? "/" : cellRow.modelData.name.replace(/^.*\//, "").substring(0, 10); color: Qt.darker(button.foreground, 1.45) }
+          BT { visible: root.barRows.length > 1; text: cellRow.modelData.name === "/" ? "/" : cellRow.modelData.name.replace(/^.*\//, "").substring(0, 10); color: Qt.darker(button.foreground, 1.45) }
           BT { text: root.cell(cellRow.modelData); color: root.tint(root.level(cellRow.modelData), button.foreground); font.weight: Font.DemiBold }
         }
       }

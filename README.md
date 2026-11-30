@@ -39,6 +39,6 @@ MIT, see `LICENSE`.
 Click the gear in the panel.
 
 - **Format**: `free` (412G), `freeTotal` (412G/1.8T) or `percent` (22% free).
-- **Show in bar**: tick which disks appear in the bar (default: `/`).
+- **Show in bar**: tick which disks appear in the bar (default: `/`). With one disk the bar shows only its free space; with several, each gets a short name.
 
 Both are stored on the widget entry in `~/.config/omarchy/shell.json`.
