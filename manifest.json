@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.swaits.freespace",
   "name": "Free Space",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "author": "Stephen Waits",
   "license": "MIT",
   "description": "Free disk space in the bar; click to list every disk and eject removable ones.",
@@ -20,9 +20,9 @@
         "key": "format",
         "type": "enum",
         "label": "Format",
-        "options": ["free", "freeTotal", "percent"],
+        "options": ["gauge", "free", "percent", "freeTotal"],
         "defaultValue": "free",
-        "description": "free: 412G. freeTotal: 412G/1.8T. percent: 22% free."
+        "description": "gauge: a small used-space bar. free: 412G. percent: 22% free. freeTotal: 412G/1.8T. Right click the bar to cycle."
       },
       {
         "key": "barDisks",

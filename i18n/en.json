@@ -1,5 +1,5 @@
 {
-  "tip": "Free space",
+  "tip": "Free space · right click for %1",
   "title": "Free space",
   "settings": "Settings",
   "bardisks": "Show in bar",
@@ -17,5 +17,10 @@
   "error.path": "Unsafe device path",
   "format.free": "Free space",
   "format.freeTotal": "Free / total",
-  "format.percent": "Percent free"
+  "format.percent": "Percent free",
+  "format.gauge": "Gauge",
+  "next.gauge": "gauge",
+  "next.free": "free space",
+  "next.percent": "percent free",
+  "next.freeTotal": "free / total"
 }

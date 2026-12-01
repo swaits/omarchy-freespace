@@ -38,7 +38,7 @@ MIT, see `LICENSE`.
 
 Click the gear in the panel.
 
-- **Format**: `free` (412G), `freeTotal` (412G/1.8T) or `percent` (22% free).
+- **Format**: `gauge` (a small bar that fills as the disk fills), `free` (412G), `percent` (22% free) or `freeTotal` (412G/1.8T). Right click the bar to cycle through them, narrowest first; middle click re-reads the disks.
 - **Show in bar**: tick which disks appear in the bar (default: `/`). With one disk the bar shows only its free space; with several, each gets a short name.
 
 Both are stored on the widget entry in `~/.config/omarchy/shell.json`.

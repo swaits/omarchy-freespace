@@ -17,7 +17,17 @@ Panel {
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
   function tr(key) { return strings.t(key) }
 
-  readonly property string format: String(setting("format", "free"))
+  // Narrowest to widest; right click on the bar steps through them.
+  readonly property var formats: ["gauge", "free", "percent", "freeTotal"]
+  property string pendingFormat: ""        // shown at once while shell.json catches up
+  readonly property string savedFormat: { var f = String(setting("format", "free")); return formats.indexOf(f) < 0 ? "free" : f }
+  onSavedFormatChanged: pendingFormat = ""
+  readonly property string format: pendingFormat !== "" ? pendingFormat : savedFormat
+  function cycleFormat() {
+    var next = formats[(formats.indexOf(format) + 1) % formats.length]
+    pendingFormat = next
+    save("format", JSON.stringify(next))
+  }
   readonly property var barDisks: { var v = setting("barDisks", ["/"]); return Array.isArray(v) ? v : ["/"] }
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dim: Qt.darker(foreground, 1.4)
@@ -115,8 +125,8 @@ Panel {
     labelVisible: false
     hasVisualContent: true
     fixedWidth: pill.implicitWidth + Style.space(12)
-    tooltipText: root.tr("tip")
-    onPressed: function(b) { if (b === Qt.MiddleButton) root.refresh(); else root.toggle() }
+    tooltipText: root.tr("tip").arg(root.tr("next." + root.formats[(root.formats.indexOf(root.format) + 1) % root.formats.length]))
+    onPressed: function(b) { if (b === Qt.MiddleButton) root.refresh(); else if (b === Qt.RightButton) root.cycleFormat(); else root.toggle() }
 
     component BT: Text {
       textFormat: Text.PlainText
@@ -138,8 +148,26 @@ Panel {
           required property int index
           spacing: Style.space(3)
           BT { visible: cellRow.index > 0; text: "·"; color: Qt.darker(button.foreground, 1.8) }
-          BT { visible: root.barRows.length > 1; text: cellRow.modelData.name === "/" ? "/" : cellRow.modelData.name.replace(/^.*\//, "").substring(0, 10); color: Qt.darker(button.foreground, 1.45) }
-          BT { text: root.cell(cellRow.modelData); color: root.tint(root.level(cellRow.modelData), button.foreground); font.weight: Font.DemiBold }
+          BT { visible: root.barRows.length > 1 && root.format !== "gauge"; text: cellRow.modelData.name === "/" ? "/" : cellRow.modelData.name.replace(/^.*\//, "").substring(0, 10); color: Qt.darker(button.foreground, 1.45) }
+          BT { visible: root.format !== "gauge"; text: root.cell(cellRow.modelData); color: root.tint(root.level(cellRow.modelData), button.foreground); font.weight: Font.DemiBold }
+          // Gauge: a small vertical bar filled by how much of the disk is used.
+          Rectangle {
+            visible: root.format === "gauge"
+            anchors.verticalCenter: parent.verticalCenter
+            readonly property color tone: root.tint(root.level(cellRow.modelData), button.foreground)
+            width: Math.max(6, Style.space(7)); height: Math.max(11, Style.space(14))
+            radius: Math.max(2, Style.space(2))
+            color: Qt.rgba(button.foreground.r, button.foreground.g, button.foreground.b, 0.14)
+            border.width: 1
+            border.color: Qt.rgba(button.foreground.r, button.foreground.g, button.foreground.b, 0.4)
+            Rectangle {
+              readonly property real used: 1 - cellRow.modelData.avail / cellRow.modelData.size
+              anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 }
+              radius: Math.max(1, parent.radius - 1)
+              color: parent.tone
+              height: used <= 0 ? 0 : Math.max(2, Math.round((parent.height - 2) * Math.min(1, used)))
+            }
+          }
         }
       }
     }
@@ -196,7 +224,7 @@ Panel {
           Row {
             spacing: Style.space(6)
             Repeater {
-              model: ["free", "freeTotal", "percent"]
+              model: root.formats
               Button {
                 required property string modelData
                 bordered: true; fontFamily: root.fontFamily
